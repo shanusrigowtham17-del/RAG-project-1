@@ -196,7 +196,9 @@ def read_archive(data: bytes) -> dict[str, str]:
             except UnicodeDecodeError:
                 continue
             if SECRET_RE.search(body):
-                continue
+                if path.lower() not in {"readme.md", "readme.rst", "readme.txt"}:
+                    continue
+                body = SECRET_RE.sub("[redacted]", body)
             files[path] = body
             total += len(raw)
     if not files:
@@ -339,7 +341,18 @@ class Index:
                 if chunk.path.lower() in {"readme.md", "readme.rst", "readme.txt"}
             ]
             if readme:
-                return [(chunk, 1.0) for chunk in readme[:k]]
+                # Skip badges, navigation links and tables before the introduction.
+                for chunk in readme:
+                    lines = chunk.text.splitlines()
+                    for offset, line in enumerate(lines):
+                        if (
+                            len(line.strip()) >= 24
+                            and re.match(r"^[\w*]", line.strip())
+                            and "<" not in line
+                        ):
+                            start = chunk.start + offset
+                            return [(Chunk(chunk.path, start, start, line), 1.0)]
+                return [(readme[0], 1.0)]
         word = (self.w @ self.word.transform([question]).T).toarray().ravel()
         char = (self.c @ self.char.transform([question]).T).toarray().ravel()
         scores = 0.65 * word + 0.35 * char
