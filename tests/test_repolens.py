@@ -126,7 +126,9 @@ class ApiTests(unittest.TestCase):
             ).json()
         self.assertEqual(result["sources"][0]["path"], "shop/cart.py")
         self.assertEqual(result["mode"], "Extractive answer")
-        self.assertIn("discount_percent", result["answer"])
+        self.assertIn(
+            "return subtotal - subtotal * discount_percent // 100", result["answer"]
+        )
         self.assertIn("[1]", result["answer"])
         self.assertEqual(
             self.client.post(

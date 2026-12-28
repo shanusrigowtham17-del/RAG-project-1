@@ -41,8 +41,11 @@ def extractive_answer(question, sources):
             continue
 
         best = max(candidates, key=relevance)
-        first = max(0, best - 2)
-        last = min(len(lines), best + 4)
+        if len(lines) <= 18:
+            first, last = 0, len(lines)
+        else:
+            first = max(0, best - 3)
+            last = min(len(lines), best + 6)
         location = (source["path"], source["start"] + first)
         if location in seen:
             continue
