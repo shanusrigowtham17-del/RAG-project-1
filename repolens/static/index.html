@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RepoLens — Repository Q&A</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside>
+        <a class="brand" href="/"
+          ><span class="mark">R</span
+          ><span>RepoLens<small>Repository Q&A</small></span></a
+        >
+        <div class="aside-title">REPOSITORY</div>
+        <form id="indexForm">
+          <label for="repo">Public GitHub repository</label>
+          <input
+            id="repo"
+            placeholder="owner/repository"
+            maxlength="250"
+            autocomplete="off"
+          />
+          <label class="check"
+            ><input type="checkbox" id="dense" /> Semantic embeddings +
+            FAISS</label
+          >
+          <button class="primary" id="indexButton" type="submit">
+            Index repository <span>↗</span>
+          </button>
+        </form>
+        <button id="demo" class="secondary">Try sample repository</button>
+        <div id="repoResult" class="repo-result" hidden></div>
+        <div class="aside-title">GENERATION</div>
+        <label for="key">Gemini API key (optional)</label>
+        <input
+          type="password"
+          id="key"
+          placeholder="••••••••••••••"
+          autocomplete="off"
+        />
+        <label for="model">Model</label
+        ><input id="model" value="gemini-2.5-flash" />
+        <p class="hint">
+          Without a key, answers quote the matching implementation and
+          docstrings. With a key, selected code excerpts are sent to Google
+          Gemini.
+        </p>
+        <label for="topK"
+          >Sources per answer <output id="kvalue">5</output></label
+        >
+        <input type="range" id="topK" min="1" max="8" value="5" />
+        <div class="aside-title">INDEXED FILES</div>
+        <div id="files" class="file-list"><p>No repository indexed.</p></div>
+        <div class="bottom"><span class="dot"></span> Local workspace</div>
+      </aside>
+      <main>
+        <header>
+          <div><h1>Code explorer</h1></div>
+          <div class="status" id="status">
+            <span class="dot"></span> Ready to index
+          </div>
+        </header>
+        <section class="metrics" aria-label="Index statistics">
+          <div><span>Repository</span><strong id="repoMetric">—</strong></div>
+          <div>
+            <span>Indexed files</span><strong id="fileMetric">0</strong>
+          </div>
+          <div><span>Text chunks</span><strong id="chunkMetric">0</strong></div>
+          <div><span>Retrieval</span><strong id="modeMetric">—</strong></div>
+        </section>
+        <section class="workspace">
+          <div class="conversation">
+            <div class="section-head">
+              <h2>Ask your codebase</h2>
+              <button id="clear" class="plain">Clear chat</button>
+            </div>
+            <div id="messages" aria-live="polite">
+              <div class="welcome" id="welcome">
+                <h2>Ask about your repository</h2>
+                <p>
+                  Index a public GitHub repository, then ask about its
+                  implementation. Every retrieved source includes its file and
+                  line range.
+                </p>
+                <div class="suggestions">
+                  <button data-query="How does the checkout function work?">
+                    Explain the checkout flow</button
+                  ><button data-query="How are discounts calculated?">
+                    How are discounts calculated?</button
+                  ><button
+                    data-query="How does reserve_stock validate inventory?"
+                  >
+                    Find inventory validation
+                  </button>
+                </div>
+              </div>
+            </div>
+            <form id="askForm" class="composer">
+              <label for="question" class="sr-only">Ask a code question</label
+              ><textarea
+                id="question"
+                placeholder="Ask a question about the indexed code..."
+                maxlength="1500"
+                rows="2"
+                required
+              ></textarea
+              ><button id="send" class="primary" type="submit" disabled>
+                Ask <span>↑</span>
+              </button>
+            </form>
+            <div class="composer-help">
+              Answers are limited to retrieved evidence; verify important
+              details against source code.
+            </div>
+          </div>
+          <div class="evidence">
+            <div class="section-head">
+              <h2>Source evidence</h2>
+              <span id="sourceCount" class="count">0</span>
+            </div>
+            <div id="sources">
+              <div class="empty">
+                <span>⌕</span>
+                <p>
+                  Relevant files and line references will appear here when you
+                  ask a question.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="toast" role="status" hidden></div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

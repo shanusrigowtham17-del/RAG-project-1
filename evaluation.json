@@ -1,0 +1,68 @@
+{
+  "queries": 6,
+  "hit_at_1": 1.0,
+  "hit_at_3": 1.0,
+  "mrr_at_3": 1.0,
+  "results": [
+    {
+      "question": "How are discounts calculated?",
+      "expected": "shop/cart.py",
+      "top_3": [
+        "shop/cart.py",
+        "shop/cart.py",
+        "README.md"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "How does reserve_stock validate inventory?",
+      "expected": "shop/inventory.py",
+      "top_3": [
+        "shop/inventory.py",
+        "shop/orders.py",
+        "shop/orders.py"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "Where is the checkout function implemented?",
+      "expected": "shop/orders.py",
+      "top_3": [
+        "shop/orders.py",
+        "shop/inventory.py",
+        "README.md"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "What happens when the cart is empty?",
+      "expected": "shop/orders.py",
+      "top_3": [
+        "shop/orders.py",
+        "shop/cart.py",
+        "README.md"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "Where is the subtotal calculated?",
+      "expected": "shop/cart.py",
+      "top_3": [
+        "shop/cart.py",
+        "shop/orders.py",
+        "shop/orders.py"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "How is insufficient inventory handled?",
+      "expected": "shop/inventory.py",
+      "top_3": [
+        "shop/inventory.py",
+        "shop/inventory.py",
+        "shop/orders.py"
+      ],
+      "rank": 1
+    }
+  ]
+}
