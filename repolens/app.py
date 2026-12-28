@@ -5,7 +5,6 @@ from pathlib import Path
 from threading import Lock
 import ssl
 import socket
-import os
 import secrets
 import time
 from urllib.error import HTTPError, URLError
@@ -22,7 +21,7 @@ from .core import (
     read_archive,
     MAX_ARCHIVE,
 )
-from .answers import answer
+from .answers import answer, summary
 
 ROOT = Path(__file__).parent
 app = FastAPI(title="RepoLens", version="1.0.0")
@@ -141,13 +140,13 @@ def ask(req: AskRequest):
         raise HTTPException(400, "Enter a question.")
     matches = idx.search(req.question, req.top_k)
     sources = [source_dict(c, score, slug, sha) for c, score in matches]
-    key = req.api_key.strip() or os.getenv("GEMINI_API_KEY", "")
+    key = req.api_key.strip()
     warning = None
     try:
         result = answer(req.question, sources, key, req.model)
     except Exception:
-        result = answer(req.question, sources)
-        warning = "Generation unavailable or citations invalid. Relevant source excerpts are still available."
+        result = summary(sources)
+        warning = "I couldn't generate a reliable explanation. Showing available documentation instead."
     return {
         **result,
         "sources": sources,

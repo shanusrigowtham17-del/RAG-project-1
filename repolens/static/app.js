@@ -155,7 +155,7 @@ function showSources(sources) {
   }
   sources.forEach((s, i) => {
     const detail = element("details", undefined, "source");
-    detail.open = i === 0;
+    detail.open = false;
     detail.append(
       element("summary", "[" + (i + 1) + "] " + s.path),
       element(
@@ -194,7 +194,7 @@ async function ask(q) {
   setBusy(true);
   addMessage(q, "user");
   const waiting = addMessage(
-    "Retrieving relevant source evidence…",
+    "Preparing your explanation locally. The first answer may take a few minutes…",
     "assistant",
   );
   try {
@@ -202,8 +202,7 @@ async function ask(q) {
       index_id: indexId,
       question: q,
       top_k: Number($("topK").value),
-      api_key: $("key").value,
-      model: $("model").value,
+
     });
     waiting.remove();
     const message = addMessage(

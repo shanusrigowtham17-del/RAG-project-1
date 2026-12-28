@@ -116,7 +116,10 @@ class ApiTests(unittest.TestCase):
         response = self.client.post("/api/index", json={"demo": True})
         self.assertEqual(response.status_code, 200, response.text)
         data = response.json()
-        with patch.dict("os.environ", {"GEMINI_API_KEY": ""}):
+        with patch(
+            "repolens.answers.complete",
+            return_value="The discount is deducted from the total.",
+        ):
             result = self.client.post(
                 "/api/ask",
                 json={
@@ -125,11 +128,9 @@ class ApiTests(unittest.TestCase):
                 },
             ).json()
         self.assertEqual(result["sources"][0]["path"], "shop/cart.py")
-        self.assertEqual(result["mode"], "Extractive answer")
-        self.assertIn(
-            "return subtotal - subtotal * discount_percent // 100", result["answer"]
-        )
-        self.assertIn("[1]", result["answer"])
+        self.assertEqual(result["mode"], "Local Qwen")
+        self.assertNotIn("def ", result["answer"])
+        self.assertIn("discount", result["answer"])
         self.assertEqual(
             self.client.post(
                 "/api/ask", json={"index_id": "z" * 24, "question": "test"}
@@ -157,11 +158,12 @@ class ApiTests(unittest.TestCase):
                     "api_key": "fake-key",
                 },
             ).json()
-        self.assertEqual(response["mode"], "Extractive answer")
+        self.assertEqual(response["mode"], "Documentation")
         self.assertTrue(response["warning"])
         self.assertTrue(response["sources"])
 
-    def test_archive_overview(self):
+    @patch("repolens.answers.complete", side_effect=OSError)
+    def test_archive_overview(self, mock_complete):
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, "w") as z:
             z.writestr("example-main/README.md", "Processes shipping orders.")

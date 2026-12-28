@@ -35,21 +35,8 @@
         <input type="file" id="archive" accept=".zip" hidden />
         <p class="hint" id="indexError" role="alert" hidden></p>
         <div id="repoResult" class="repo-result" hidden></div>
-        <div class="aside-title">GENERATION</div>
-        <label for="key">Gemini API key (optional)</label>
-        <input
-          type="password"
-          id="key"
-          placeholder="••••••••••••••"
-          autocomplete="off"
-        />
-        <label for="model">Model</label
-        ><input id="model" value="gemini-2.5-flash" />
-        <p class="hint">
-          Without a key, answers quote the matching implementation and
-          docstrings. With a key, selected code excerpts are sent to Google
-          Gemini.
-        </p>
+        <div class="aside-title">ANSWERS</div>
+        <p class="hint">Runs locally. The first answer downloads a model of about 1 GB.</p>
         <label for="topK"
           >Sources per answer <output id="kvalue">5</output></label
         >
