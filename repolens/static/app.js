@@ -24,15 +24,17 @@ function status(text) {
 function setBusy(value) {
   busy = value;
   $("send").disabled = value || !indexId;
-  $("demo").disabled = value;
+  for (const id of ["demo", "repo", "dense", "importZip"])
+    $(id).disabled = value;
   $("indexButton").disabled = value;
   $("clear").disabled = value;
 }
 async function api(path, data) {
   const response = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    headers:
+      data instanceof FormData ? {} : { "Content-Type": "application/json" },
+    body: data instanceof FormData ? data : JSON.stringify(data),
   });
   const json = await response.json();
   if (!response.ok)
@@ -67,20 +69,50 @@ function addMessage(text, role, meta) {
   $("messages").scrollTop = $("messages").scrollHeight;
   return node;
 }
-async function index(demo) {
+function invalidateIndex() {
+  indexId = null;
+  resetChat();
+  $("files").replaceChildren();
+  $("repoResult").hidden = true;
+  $("indexError").hidden = true;
+  $("toast").hidden = true;
+  $("repoMetric").textContent = $("modeMetric").textContent = "—";
+  $("fileMetric").textContent = $("chunkMetric").textContent = "0";
+  $("send").disabled = true;
+  status("Ready to index");
+}
+
+$("repo").addEventListener("input", invalidateIndex);
+$("dense").addEventListener("change", invalidateIndex);
+$("importZip").onclick = () => $("archive").click();
+$("archive").onchange = () => {
+  const file = $("archive").files[0];
+  if (file) index(false, file);
+  $("archive").value = "";
+};
+
+async function index(demo, file = null) {
   if (busy) return;
-  if (!demo && !$("repo").value.trim()) {
+  if (!file && !demo && !$("repo").value.trim()) {
     notify("Enter a public GitHub repository URL.");
     return;
   }
+  invalidateIndex();
+  if (demo || file) $("repo").value = "";
   setBusy(true);
   status("Indexing…");
   try {
-    const data = await api("/api/index", {
-      repo: $("repo").value,
-      demo,
-      dense: $("dense").checked,
-    });
+    const dense = $("dense").checked;
+    let data;
+    if (file) {
+      if (file.size > 25 * 1024 * 1024) throw new Error("ZIP exceeds 25 MiB.");
+      const body = new FormData();
+      body.append("archive", file);
+      body.append("dense", String(dense));
+      data = await api("/api/archive", body);
+    } else {
+      data = await api("/api/index", { repo: $("repo").value, demo, dense });
+    }
     indexId = data.index_id;
     $("repoMetric").textContent = data.repo;
     $("fileMetric").textContent = data.files;
@@ -96,11 +128,20 @@ async function index(demo) {
       ...data.paths.map((p) => element("div", p, "file-item")),
     );
     resetChat();
+    if (!demo)
+      $("messages")
+        .querySelector(".suggestions")
+        .replaceChildren(
+          Object.assign(element("button", "What is this repository about?"), {
+            onclick: () => ask("What is this repository about?"),
+          }),
+        );
     status("Index ready");
     $("question").focus();
   } catch (e) {
-    notify(e.message);
-    status(indexId ? "Index ready" : "Ready to index");
+    $("indexError").textContent = e.message;
+    $("indexError").hidden = false;
+    status("Index failed");
   } finally {
     setBusy(false);
   }

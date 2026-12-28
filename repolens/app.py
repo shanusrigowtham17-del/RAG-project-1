@@ -3,15 +3,25 @@
 from collections import OrderedDict
 from pathlib import Path
 from threading import Lock
+import ssl
+import socket
 import os
 import secrets
 import time
 from urllib.error import HTTPError, URLError
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, Form
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from .core import Index, chunk_files, load_github, source_dict, eligible
+from .core import (
+    Index,
+    chunk_files,
+    load_github,
+    source_dict,
+    eligible,
+    read_archive,
+    MAX_ARCHIVE,
+)
 from .answers import answer
 
 ROOT = Path(__file__).parent
@@ -45,11 +55,26 @@ def health():
     return {"status": "ok"}
 
 
+@app.post("/api/archive")
+def upload(archive: UploadFile, dense: bool = Form(False)):
+    data = archive.file.read(MAX_ARCHIVE + 1)
+    if len(data) > MAX_ARCHIVE:
+        raise HTTPException(413, "ZIP exceeds 25 MiB.")
+    return build_index(IndexRequest(dense=dense), data)
+
+
 @app.post("/api/index")
 def build(req: IndexRequest):
+    return build_index(req)
+
+
+def build_index(req, archive=None):
     start = time.perf_counter()
     try:
-        if req.demo:
+        if archive is not None:
+            files = read_archive(archive)
+            slug, sha = "Uploaded GitHub ZIP", ""
+        elif req.demo:
             root = ROOT / "sample"
             files = {
                 p.relative_to(root).as_posix(): p.read_text()
@@ -66,9 +91,18 @@ def build(req: IndexRequest):
             400,
             f"GitHub returned HTTP {exc.code}. Check that the repository is public and accessible.",
         ) from None
-    except (URLError, TimeoutError):
+    except (URLError, TimeoutError, ConnectionError) as exc:
+        reason = getattr(exc, "reason", exc)
+        if isinstance(reason, ssl.SSLCertVerificationError):
+            message = "TLS certificate verification failed. Update certifi or check your network's trusted certificates."
+        elif isinstance(reason, socket.gaierror):
+            message = "DNS lookup failed. Check your network connection."
+        elif isinstance(reason, TimeoutError):
+            message = "GitHub download timed out. Retry on a faster connection."
+        else:
+            message = "Connection to GitHub failed. Check your proxy or firewall."
         raise HTTPException(
-            503, "GitHub could not be reached. Try the built-in sample or retry later."
+            503, message + " You can also import a GitHub ZIP."
         ) from None
     except ImportError:
         raise HTTPException(

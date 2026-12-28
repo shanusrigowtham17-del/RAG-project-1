@@ -104,3 +104,9 @@ repolens/
 scripts/evaluate.py
 tests/test_repolens.py
 ```
+
+## If GitHub indexing fails
+
+Check the error under the repository controls. If the network blocks GitHub's API or archive host, download the public repository through GitHub's **Code → Download ZIP** menu and select **Import GitHub ZIP**. Use the original GitHub archive (up to 25 MiB). Imported archives show local file and line references without remote links. As with any repository, configured Gemini generation sends retrieved excerpts to Google.
+
+Changing the repository or search mode clears the previous index from the interface. Ask becomes available after indexing succeeds.

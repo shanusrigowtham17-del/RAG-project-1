@@ -5,12 +5,14 @@ import ast
 import io
 import json
 import re
+import ssl
+import certifi
 import stat
 import zipfile
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 from urllib.parse import quote, urlsplit
-from urllib.request import Request, HTTPRedirectHandler, build_opener
+from urllib.request import Request, HTTPSHandler, HTTPRedirectHandler, build_opener
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
@@ -128,7 +130,10 @@ def fetch_bytes(url: str, limit: int) -> bytes:
         url,
         headers={"User-Agent": "RepoLens/1.0", "Accept": "application/vnd.github+json"},
     )
-    with build_opener(GitHubRedirectHandler()).open(req, timeout=25) as response:
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
+    opener = build_opener(GitHubRedirectHandler(), HTTPSHandler(context=context))
+    with opener.open(req, timeout=60) as response:
         target = urlsplit(response.geturl())
         if target.scheme != "https" or target.hostname not in {
             "api.github.com",
@@ -324,6 +329,17 @@ class Index:
             self.faiss.add(vectors)
 
     def search(self, question: str, k: int = 5):
+        if re.fullmatch(
+            r"(?:what(?:'s|s| is) (?:this|it|this repo|this project|this repository)(?: about)?|overview|summarize (?:this|the) (?:repo|repository|project))[?.! ]*",
+            question.strip().lower(),
+        ):
+            readme = [
+                chunk
+                for chunk in self.chunks
+                if chunk.path.lower() in {"readme.md", "readme.rst", "readme.txt"}
+            ]
+            if readme:
+                return [(chunk, 1.0) for chunk in readme[:k]]
         word = (self.w @ self.word.transform([question]).T).toarray().ravel()
         char = (self.c @ self.char.transform([question]).T).toarray().ravel()
         scores = 0.65 * word + 0.35 * char

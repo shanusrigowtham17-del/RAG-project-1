@@ -161,6 +161,24 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(response["warning"])
         self.assertTrue(response["sources"])
 
+    def test_archive_overview(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as z:
+            z.writestr("example-main/README.md", "Processes shipping orders.")
+        response = self.client.post(
+            "/api/archive", files={"archive": ("example.zip", archive.getvalue())}
+        )
+        self.assertEqual(response.status_code, 200)
+        result = self.client.post(
+            "/api/ask",
+            json={
+                "index_id": response.json()["index_id"],
+                "question": "whats this about",
+            },
+        ).json()
+        self.assertEqual(result["sources"][0]["path"], "README.md")
+        self.assertIsNone(result["sources"][0]["url"])
+
     def test_bad_repo(self):
         self.assertEqual(
             self.client.post(
