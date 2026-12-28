@@ -1,6 +1,6 @@
-# RepoLens
+# RepoRipper
 
-Ask questions about a public GitHub repository in everyday English. RepoLens searches the code and runs Qwen2.5-Coder-0.5B-Instruct on your computer to explain what it finds. No API key is required.
+Ask questions about a public GitHub repository in everyday English. RepoRipper searches the code and runs Qwen2.5-Coder-0.5B-Instruct on your computer to explain what it finds. No API key is required.
 
 ## Run locally
 

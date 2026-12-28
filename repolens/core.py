@@ -128,7 +128,7 @@ class GitHubRedirectHandler(HTTPRedirectHandler):
 def fetch_bytes(url: str, limit: int) -> bytes:
     req = Request(
         url,
-        headers={"User-Agent": "RepoLens/1.0", "Accept": "application/vnd.github+json"},
+        headers={"User-Agent": "RepoRipper/1.0", "Accept": "application/vnd.github+json"},
     )
     context = ssl.create_default_context()
     context.load_verify_locations(cafile=certifi.where())

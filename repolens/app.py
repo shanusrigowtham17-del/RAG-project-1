@@ -24,7 +24,7 @@ from .core import (
 from .answers import answer, summary
 
 ROOT = Path(__file__).parent
-app = FastAPI(title="RepoLens", version="1.0.0")
+app = FastAPI(title="RepoRipper", version="1.0.0")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 cache = OrderedDict()
 lock = Lock()

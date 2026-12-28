@@ -24,6 +24,7 @@ function status(text) {
 function setBusy(value) {
   busy = value;
   $("send").disabled = value || !indexId;
+  $("question").disabled = !indexId;
   for (const id of ["demo", "repo", "dense", "importZip"])
     $(id).disabled = value;
   $("indexButton").disabled = value;
@@ -47,17 +48,24 @@ function resetSources() {
   $("sourceCount").textContent = "0";
   const box = element("div", undefined, "empty");
   box.append(
-    element("span", "⌕"),
-    element(
-      "p",
-      "Relevant files and line references will appear here when you ask a question.",
-    ),
+    element("span", "{ }"),
+    element("p", "File paths and line numbers will appear here."),
   );
   $("sources").replaceChildren(box);
 }
 const welcome = $("welcome").cloneNode(true);
 function resetChat() {
-  $("messages").replaceChildren(welcome.cloneNode(true));
+  const intro = welcome.cloneNode(true);
+  if (indexId) {
+    intro.querySelector("h2").textContent = "Ask about your repository";
+    intro.querySelector("p").textContent = $("repoMetric").textContent;
+    if ($("repoMetric").textContent !== "sample/checkout-service") {
+      const overview = element("button", "What is this repository about?");
+      overview.dataset.query = overview.textContent;
+      intro.querySelector(".suggestions").replaceChildren(overview);
+    }
+  }
+  $("messages").replaceChildren(intro);
   resetSources();
 }
 function addMessage(text, role, meta) {
@@ -79,6 +87,7 @@ function invalidateIndex() {
   $("repoMetric").textContent = $("modeMetric").textContent = "—";
   $("fileMetric").textContent = $("chunkMetric").textContent = "0";
   $("send").disabled = true;
+  $("question").disabled = true;
   status("Ready to index");
 }
 
@@ -128,15 +137,8 @@ async function index(demo, file = null) {
       ...data.paths.map((p) => element("div", p, "file-item")),
     );
     resetChat();
-    if (!demo)
-      $("messages")
-        .querySelector(".suggestions")
-        .replaceChildren(
-          Object.assign(element("button", "What is this repository about?"), {
-            onclick: () => ask("What is this repository about?"),
-          }),
-        );
     status("Index ready");
+    $("question").disabled = false;
     $("question").focus();
   } catch (e) {
     $("indexError").textContent = e.message;
@@ -202,7 +204,6 @@ async function ask(q) {
       index_id: indexId,
       question: q,
       top_k: Number($("topK").value),
-
     });
     waiting.remove();
     const message = addMessage(
@@ -247,3 +248,5 @@ $("question").addEventListener("keydown", (e) => {
     if (!busy) ask($("question").value);
   }
 });
+
+setBusy(false);

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>RepoLens — Repository Q&A</title>
+    <title>RepoRipper — Repository Q&A</title>
     <link rel="stylesheet" href="/static/style.css" />
   </head>
   <body>
@@ -11,7 +11,7 @@
       <aside>
         <a class="brand" href="/"
           ><span class="mark">R</span
-          ><span>RepoLens<small>Repository Q&A</small></span></a
+          ><span>RepoRipper<small>Repository Q&amp;A</small></span></a
         >
         <div class="aside-title">REPOSITORY</div>
         <form id="indexForm">
@@ -36,7 +36,9 @@
         <p class="hint" id="indexError" role="alert" hidden></p>
         <div id="repoResult" class="repo-result" hidden></div>
         <div class="aside-title">ANSWERS</div>
-        <p class="hint">Runs locally. The first answer downloads a model of about 1 GB.</p>
+        <p class="hint">
+          Runs locally. The first answer downloads a model of about 1 GB.
+        </p>
         <label for="topK"
           >Sources per answer <output id="kvalue">5</output></label
         >
@@ -47,7 +49,7 @@
       </aside>
       <main>
         <header>
-          <div><h1>Code explorer</h1></div>
+          <div><h1>Workspace</h1></div>
           <div class="status" id="status">
             <span class="dot"></span> Ready to index
           </div>
@@ -63,16 +65,15 @@
         <section class="workspace">
           <div class="conversation">
             <div class="section-head">
-              <h2>Ask your codebase</h2>
+              <h2>Conversation</h2>
               <button id="clear" class="plain">Clear chat</button>
             </div>
             <div id="messages" aria-live="polite">
               <div class="welcome" id="welcome">
-                <h2>Ask about your repository</h2>
+                <h2>Explore your codebase</h2>
                 <p>
-                  Index a public GitHub repository, then ask about its
-                  implementation. Every retrieved source includes its file and
-                  line range.
+                  Enter a GitHub URL, import a ZIP, or try the sample to start
+                  asking questions.
                 </p>
                 <div class="suggestions">
                   <button data-query="How does the checkout function work?">
@@ -101,22 +102,18 @@
               </button>
             </form>
             <div class="composer-help">
-              Answers are limited to retrieved evidence; verify important
-              details against source code.
+              Enter to send · Shift + Enter for a new line
             </div>
           </div>
           <div class="evidence">
             <div class="section-head">
-              <h2>Source evidence</h2>
+              <h2>Sources</h2>
               <span id="sourceCount" class="count">0</span>
             </div>
             <div id="sources">
               <div class="empty">
-                <span>⌕</span>
-                <p>
-                  Relevant files and line references will appear here when you
-                  ask a question.
-                </p>
+                <span>{ }</span>
+                <p>File paths and line numbers will appear here.</p>
               </div>
             </div>
           </div>

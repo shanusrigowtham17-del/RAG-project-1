@@ -1,1 +1,1 @@
-"""RepoLens: codebase retrieval and grounded question answering."""
+"""RepoRipper: codebase retrieval and grounded question answering."""
